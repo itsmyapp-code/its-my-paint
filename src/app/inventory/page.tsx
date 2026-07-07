@@ -103,7 +103,8 @@ function InventoryContent() {
         setSettings(decoratorSettings);
         if (decoratorSettings.logoUrl) {
           try {
-            const response = await fetch(decoratorSettings.logoUrl);
+            const proxyUrl = `/api/proxy-image?url=${encodeURIComponent(decoratorSettings.logoUrl)}`;
+            const response = await fetch(proxyUrl);
             const blob = await response.blob();
             const reader = new FileReader();
             reader.onloadend = () => setLogoDataUrl(reader.result as string);
@@ -337,6 +338,7 @@ function InventoryContent() {
                     <img 
                       src={logoDataUrl || settings?.logoUrl} 
                       alt="Logo" 
+                      crossOrigin="anonymous"
                       className="w-full h-full object-contain object-left" 
                     />
                   </div>

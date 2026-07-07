@@ -16,6 +16,8 @@ export default function ReportPage() {
   
   const [job, setJob] = useState<Job | null>(null);
   const [settings, setSettings] = useState<DecoratorSettings | null>(null);
+  const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
+  const [photoDataUrls, setPhotoDataUrls] = useState<Record<string, string>>({});
   const [fetching, setFetching] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -37,6 +39,19 @@ export default function ReportPage() {
       const foundJob = jobs.find(j => j.id === jobId);
       if (foundJob) {
         setJob(foundJob);
+        if (foundJob.imageUrls && foundJob.imageUrls.length > 0) {
+          foundJob.imageUrls.forEach(async (url) => {
+            try {
+              const res = await fetch(`/api/proxy-image?url=${encodeURIComponent(url)}`);
+              const blob = await res.blob();
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                setPhotoDataUrls(prev => ({ ...prev, [url]: reader.result as string }));
+              };
+              reader.readAsDataURL(blob);
+            } catch (e) { console.error("Photo fetch failed", e); }
+          });
+        }
         // Check for download parameter
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('download') === 'true') {
@@ -47,6 +62,15 @@ export default function ReportPage() {
       }
       if (decoratorSettings) {
         setSettings(decoratorSettings);
+        if (decoratorSettings.logoUrl) {
+          try {
+            const res = await fetch(`/api/proxy-image?url=${encodeURIComponent(decoratorSettings.logoUrl)}`);
+            const blob = await res.blob();
+            const reader = new FileReader();
+            reader.onloadend = () => setLogoDataUrl(reader.result as string);
+            reader.readAsDataURL(blob);
+          } catch (e) { console.error("Logo fetch failed", e); }
+        }
       }
     } catch (error) {
       console.error("Error fetching report data:", error);
@@ -226,9 +250,14 @@ export default function ReportPage() {
         {/* Report Header */}
         <div className="flex justify-between items-start border-b-2 border-brand pb-8 mb-8">
           <div>
-            {settings?.logoUrl && (
+            {(logoDataUrl || settings?.logoUrl) && (
               <div className="relative w-32 h-32 mb-4">
-                <Image src={settings.logoUrl} alt="Logo" fill className="object-contain object-left" />
+                <img 
+                  src={logoDataUrl || settings?.logoUrl} 
+                  alt="Logo" 
+                  crossOrigin="anonymous"
+                  className="w-full h-full object-contain object-left" 
+                />
               </div>
             )}
             <h1 className="text-3xl font-black text-gray-900 mb-1">{settings?.businessName || "Paint Specification Report"}</h1>
@@ -344,7 +373,12 @@ export default function ReportPage() {
             <div className="grid grid-cols-2 gap-4">
               {job.imageUrls.map((url, i) => (
                 <div key={i} className="relative aspect-video rounded-2xl overflow-hidden border border-gray-200 shadow-sm">
-                  <Image src={url} alt={`Site photo ${i+1}`} fill className="object-cover" />
+                  <img 
+                    src={photoDataUrls[url] || url} 
+                    alt={`Site photo ${i+1}`} 
+                    crossOrigin="anonymous"
+                    className="w-full h-full object-cover" 
+                  />
                 </div>
               ))}
             </div>
