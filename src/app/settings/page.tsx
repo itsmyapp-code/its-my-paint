@@ -102,27 +102,24 @@ export default function SettingsPage() {
 
   return (
     <div className="min-h-screen p-4 md:p-8 max-w-4xl mx-auto flex flex-col">
-      <header className="mb-8 flex items-center gap-4">
-        <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-bg-panel-hover border border-transparent hover:border-border-subtle transition-all text-text-main">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+      <header className="mb-8 flex items-center gap-3">
+        <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-xl bg-white hover:bg-slate-100 border border-slate-200 transition-all text-slate-700">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
             <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
           </svg>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-text-main">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Decorator Settings
           </h1>
-          <p className="text-text-muted text-sm">Branding and contact details for your reports</p>
+          <p className="text-slate-500 text-sm">Branding and contact details for your PDF reports</p>
         </div>
       </header>
 
-      <main className="flex-1 glass-panel rounded-3xl p-6 md:p-10 border border-border-subtle/50 relative overflow-hidden">
-        {/* Decorative elements */}
-        <div className="absolute -top-24 -right-24 w-64 h-64 bg-brand/10 rounded-full blur-[80px]"></div>
-
-        <form onSubmit={handleSave} className="relative z-10 space-y-8">
+      <main className="flex-1 bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-xs">
+        <form onSubmit={handleSave} className="space-y-8">
           {message && (
-            <div className={`p-4 rounded-xl text-sm font-medium animate-in fade-in slide-in-from-top-2 ${message.type === 'success' ? 'bg-green-500/10 text-green-500 border border-green-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}>
+            <div className={`p-4 rounded-xl text-sm font-medium ${message.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
               {message.text}
             </div>
           )}
@@ -232,20 +229,20 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          <div className="pt-8 border-t border-border-subtle/30 flex justify-end">
+          <div className="pt-6 border-t border-slate-200 flex justify-end">
             <button
               type="submit"
               disabled={saving}
-              className="px-8 py-4 bg-brand hover:bg-brand/90 text-bg-base font-bold rounded-2xl transition-all shadow-lg shadow-brand/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 min-w-[200px] justify-center"
+              className="px-7 py-3 bg-brand hover:bg-brand-hover text-white font-semibold rounded-xl transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 min-w-[180px] justify-center cursor-pointer"
             >
               {saving ? (
-                <div className="w-5 h-5 border-2 border-bg-base border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
               ) : (
                 <>
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                   </svg>
-                  SAVE SETTINGS
+                  Save Settings
                 </>
               )}
             </button>

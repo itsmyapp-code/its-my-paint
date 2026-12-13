@@ -6,7 +6,8 @@ import { useEffect, useState, useMemo, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getJobs, getDecoratorSettings } from "@/lib/firestore";
-import { Job, PaintSpec, DecoratorSettings } from "@/lib/models";
+import { Job, DecoratorSettings } from "@/lib/models";
+import { matchesQuery } from "@/lib/search";
 
 interface PaintUsage {
   key: string; // manufacturer-colourName
@@ -85,10 +86,17 @@ function InventoryContent() {
   }, [jobs]);
 
   const filteredUsage = useMemo(() => {
-    return paintUsageData.filter(usage => 
-      usage.colourName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      usage.manufacturer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      usage.range?.toLowerCase().includes(searchTerm.toLowerCase())
+    return paintUsageData.filter((usage) =>
+      matchesQuery(
+        [
+          usage.colourName,
+          usage.manufacturer,
+          usage.range,
+          usage.finish,
+          ...usage.jobs.flatMap((j) => [j.jobName, j.area, j.what]),
+        ],
+        searchTerm
+      )
     );
   }, [paintUsageData, searchTerm]);
 
@@ -255,50 +263,50 @@ function InventoryContent() {
 
       {/* Generating Overlay */}
       {isGenerating && (
-        <div className="fixed inset-0 z-[200] bg-bg-base/80 backdrop-blur-sm flex flex-col items-center justify-center print-hidden">
+        <div className="fixed inset-0 z-[200] bg-white/85 backdrop-blur-sm flex flex-col items-center justify-center print-hidden">
           <div className="w-16 h-16 border-4 border-brand border-t-transparent rounded-full animate-spin mb-4"></div>
-          <p className="text-xl font-bold text-white uppercase tracking-tight">Generating PDF...</p>
+          <p className="text-xl font-bold text-slate-900 uppercase tracking-tight">Generating PDF...</p>
         </div>
       )}
 
       {/* Header */}
-      <header className="mb-8 flex items-center justify-between print-hidden">
-        <div className="flex items-center gap-4">
-          <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-bg-panel-hover border border-transparent hover:border-border-subtle transition-all text-text-main">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-4 print-hidden">
+        <div className="flex items-center gap-3">
+          <Link href="/" className="w-10 h-10 flex items-center justify-center rounded-xl bg-white hover:bg-slate-100 border border-slate-200 transition-all text-slate-700">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
             </svg>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-text-main">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               Paint Usage Inventory
             </h1>
-            <p className="text-text-muted text-sm uppercase tracking-widest font-bold">Cross-Project Specification Report</p>
+            <p className="text-slate-500 text-sm">All paints used across your projects</p>
           </div>
         </div>
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <div className="hidden md:block relative">
             <input
               type="text"
-              placeholder="Filter paints..."
+              placeholder="Search colour, brand, job, or area..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="bg-bg-panel border border-border-subtle rounded-xl py-2 px-10 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition-all"
+              className="w-72 bg-white border border-slate-300 rounded-xl py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
             />
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
           <button 
             onClick={() => router.push("/inventory?print=true")}
             disabled={isGenerating}
-            className="bg-brand hover:bg-brand/90 text-bg-base font-bold py-2 px-6 rounded-xl transition-all shadow-lg shadow-brand/20 flex items-center gap-2"
+            className="bg-brand hover:bg-brand-hover text-white font-semibold py-2.5 px-5 rounded-xl transition-all shadow-xs flex items-center gap-2 text-sm cursor-pointer"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
             </svg>
-            PRINT ALL
+            Export PDF
           </button>
         </div>
       </header>
@@ -419,76 +427,75 @@ function InventoryContent() {
         <>
           <main className="flex-1 print-hidden">
             {/* Search for mobile */}
-            <div className="md:hidden mb-6">
+            <div className="md:hidden mb-6 relative">
               <input
                 type="text"
-                placeholder="Filter paints..."
+                placeholder="Search colour, brand, job, or area..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-bg-panel border border-border-subtle rounded-xl py-3 px-10 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full bg-white border border-slate-300 rounded-xl py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
               />
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
             </div>
 
             {filteredUsage.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {filteredUsage.map((usage) => (
-                  <div key={usage.key} className="glass-panel rounded-3xl p-6 border border-white/5 flex flex-col relative overflow-hidden group hover:border-brand/30 transition-all duration-300">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-brand/5 rounded-full blur-2xl -mr-16 -mt-16 group-hover:bg-brand/10 transition-colors"></div>
-                    
-                    <div className="flex items-start justify-between mb-6 z-10">
-                      <div className="flex items-center gap-4">
+                  <div key={usage.key} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col hover:border-brand/50 transition-all">
+                    <div className="flex items-start justify-between gap-3 mb-4">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div 
-                          className="w-16 h-16 rounded-2xl border border-white/10 shadow-lg shrink-0 group-hover:scale-105 transition-transform"
-                          style={{ backgroundColor: usage.colourCode || '#333' }}
+                          className="w-12 h-12 rounded-xl border border-slate-300 shadow-xs shrink-0"
+                          style={{ backgroundColor: usage.colourCode || '#f1f5f9' }}
                         />
-                        <div>
-                          <h3 className="text-xl font-black text-white leading-tight uppercase tracking-tight">{usage.colourName}</h3>
-                          <p className="text-sm font-bold text-brand uppercase tracking-tighter">{usage.manufacturer}</p>
+                        <div className="min-w-0">
+                          <h3 className="text-base font-bold text-slate-900 leading-snug break-words">{usage.colourName}</h3>
+                          <p className="text-xs font-semibold text-brand">{usage.manufacturer}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <button 
                           onClick={() => router.push(`/inventory?print=true&key=${usage.key}`)}
-                          className="p-2 bg-brand/10 text-brand rounded-xl border border-brand/20 hover:bg-brand hover:text-bg-base transition-all"
+                          className="p-2 bg-amber-50 text-brand rounded-lg border border-amber-200 hover:bg-brand hover:text-white transition-colors cursor-pointer"
                           title="Download PDF for this colour"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                             <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
                           </svg>
                         </button>
-                        <div className="bg-bg-panel px-3 py-1 rounded-full border border-border-subtle shadow-sm shrink-0">
-                          <span className="text-xs font-black text-white">{usage.jobs.length} USES</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mb-6 z-10">
-                      <div className="flex flex-wrap gap-2">
-                        {usage.range && (
-                          <span className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-[10px] font-bold text-text-muted uppercase">
-                            Range: <span className="text-white">{usage.range}</span>
-                          </span>
-                        )}
-                        <span className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-[10px] font-bold text-text-muted uppercase">
-                          Finish: <span className="text-white">{usage.finish}</span>
+                        <span className="bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200 text-xs font-bold text-slate-700">
+                          {usage.jobs.length} {usage.jobs.length === 1 ? "use" : "uses"}
                         </span>
                       </div>
                     </div>
 
-                    <div className="mt-auto z-10">
-                      <h4 className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-3 border-b border-white/5 pb-2">Recent Applications</h4>
-                      <div className="space-y-3">
+                    <div className="mb-4 flex flex-wrap gap-1.5">
+                      {usage.range && (
+                        <span className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-600">
+                          Range: <span className="font-semibold text-slate-900">{usage.range}</span>
+                        </span>
+                      )}
+                      <span className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-600">
+                        Finish: <span className="font-semibold text-slate-900">{usage.finish}</span>
+                      </span>
+                    </div>
+
+                    <div className="mt-auto pt-3 border-t border-slate-100">
+                      <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Used On</h4>
+                      <div className="space-y-1.5">
                         {usage.jobs.map((j, idx) => (
                           <Link 
                             key={`${j.jobId}-${idx}`} 
                             href={`/report/${j.jobId}`}
-                            className="flex items-center justify-between group/item hover:bg-white/5 p-2 rounded-xl transition-colors"
+                            className="flex items-center justify-between group/item hover:bg-slate-50 p-2 rounded-xl transition-colors"
                           >
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-white group-hover/item:text-brand transition-colors truncate uppercase">{j.jobName}</p>
-                              <p className="text-[10px] text-text-muted font-medium uppercase tracking-tighter">{j.area} • {j.what}</p>
+                              <p className="text-xs font-bold text-slate-900 group-hover/item:text-brand transition-colors truncate">{j.jobName}</p>
+                              <p className="text-xs text-slate-500 truncate">{j.area} · {j.what}</p>
                             </div>
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-text-muted group-hover/item:text-brand transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-slate-400 group-hover/item:text-brand transition-colors shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                             </svg>
                           </Link>
@@ -499,15 +506,15 @@ function InventoryContent() {
                 ))}
               </div>
             ) : (
-              <div className="glass-panel rounded-3xl p-12 text-center opacity-50 border border-dashed border-white/10">
-                <p className="text-lg font-medium text-text-muted italic">No paint usage data found matching your search.</p>
+              <div className="bg-white rounded-2xl p-12 text-center border border-dashed border-slate-300">
+                <p className="text-base font-medium text-slate-500">No paint usage data found matching your search.</p>
               </div>
             )}
           </main>
 
-          <footer className="mt-12 pt-8 border-t border-white/5 text-center">
-            <p className="text-[10px] font-bold text-text-muted uppercase tracking-widest">
-              itsmypaint Inventory Analysis System • {new Date().getFullYear()}
+          <footer className="mt-12 pt-6 border-t border-slate-200 text-center">
+            <p className="text-xs font-medium text-slate-400">
+              itsmypaint Inventory Analysis · {new Date().getFullYear()}
             </p>
           </footer>
         </>

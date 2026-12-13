@@ -100,12 +100,21 @@ export const parseCSVToJobs = (csvText: string): Partial<Job>[] => {
     const groupKey = `${jobName}_${dueDate}`;
 
     if (!jobsMap[groupKey]) {
+      const rawStatus = values[idx.status]?.toLowerCase().trim();
+      const validStatus: Job["status"] =
+        rawStatus === "active" ||
+        rawStatus === "completed" ||
+        rawStatus === "pending" ||
+        rawStatus === "archive"
+          ? rawStatus
+          : "archive";
+
       jobsMap[groupKey] = {
-        name: jobName,
-        clientName: values[idx.clientName] || "Unknown",
-        clientEmail: values[idx.clientEmail] || "",
-        dueDate: values[idx.dueDate] || "",
-        status: (values[idx.status]?.toLowerCase() === "active" ? "active" : "archive") as any,
+        name: jobName.trim(),
+        clientName: (values[idx.clientName] || "Unknown").trim(),
+        clientEmail: (values[idx.clientEmail] || "").trim(),
+        dueDate: (values[idx.dueDate] || "").trim(),
+        status: validStatus,
         paintSpecs: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
@@ -114,13 +123,13 @@ export const parseCSVToJobs = (csvText: string): Partial<Job>[] => {
 
     if (values[idx.manufacturer] && values[idx.colourName]) {
       jobsMap[groupKey].paintSpecs?.push({
-        area: values[idx.area] || "General",
-        what: values[idx.what] || "Surface",
-        manufacturer: values[idx.manufacturer],
-        range: values[idx.range] || "",
-        colourName: values[idx.colourName],
-        finish: values[idx.finish] || "Matt",
-        notes: values[idx.notes] || ""
+        area: (values[idx.area] || "General").trim(),
+        what: (values[idx.what] || "Surface").trim(),
+        manufacturer: values[idx.manufacturer].trim(),
+        range: (values[idx.range] || "").trim(),
+        colourName: values[idx.colourName].trim(),
+        finish: (values[idx.finish] || "Matt").trim(),
+        notes: (values[idx.notes] || "").trim()
       });
     }
   }

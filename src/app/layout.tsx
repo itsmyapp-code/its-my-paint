@@ -47,8 +47,8 @@ export default function RootLayout({
             {children}
           </div>
 
-          <footer className="w-full border-t border-border-subtle py-8 mt-auto bg-bg-panel print:hidden">
-            <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col lg:flex-row justify-between items-center gap-6">
+          <footer className="w-full border-t border-border-subtle py-6 mt-auto bg-white print:hidden">
+            <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col lg:flex-row justify-between items-center gap-4">
               <div className="flex items-center flex-wrap justify-center gap-2 text-text-muted text-sm text-center">
                 <span>&copy; {new Date().getFullYear()} ItsMyPaint | All rights reserved | Developed by</span>
                 <a href="https://itsmyapp.co.uk" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
@@ -56,10 +56,10 @@ export default function RootLayout({
                 </a>
               </div>
               <div className="flex gap-6 text-sm text-text-muted">
-                <Link href="/terms" className="hover:text-brand transition-colors">Terms</Link>
-                <Link href="/privacy" className="hover:text-brand transition-colors">Privacy</Link>
-                <Link href="/cookies" className="hover:text-brand transition-colors">Cookies</Link>
-                <Link href="/accessibility" className="hover:text-brand transition-colors">Accessibility</Link>
+                <Link href="/terms" className="hover:text-brand transition-colors font-medium">Terms</Link>
+                <Link href="/privacy" className="hover:text-brand transition-colors font-medium">Privacy</Link>
+                <Link href="/cookies" className="hover:text-brand transition-colors font-medium">Cookies</Link>
+                <Link href="/accessibility" className="hover:text-brand transition-colors font-medium">Accessibility</Link>
               </div>
             </div>
           </footer>

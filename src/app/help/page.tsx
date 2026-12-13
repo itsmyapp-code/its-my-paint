@@ -65,25 +65,25 @@ export default function HelpPage() {
         </div>
       </header>
 
-      <main className="space-y-12">
-        <section className="text-center space-y-4 mb-16">
-          <h2 className="text-4xl md:text-5xl font-black text-white tracking-tight uppercase">How can we help?</h2>
-          <p className="text-text-muted text-lg max-w-2xl mx-auto">Everything you need to know about professional paint specification management with itsmypaint.</p>
+      <main className="space-y-10">
+        <section className="text-center space-y-3 mb-10">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">How can we help?</h2>
+          <p className="text-slate-600 text-base max-w-2xl mx-auto">Everything you need to know about managing paint specifications with itsmypaint.</p>
         </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {categories.map((cat, i) => (
-            <div key={i} className="glass-panel rounded-3xl p-8 space-y-6 flex flex-col h-full hover:border-brand/30 transition-colors">
-              <div className="w-14 h-14 bg-brand/10 text-brand rounded-2xl flex items-center justify-center shadow-inner">
+            <div key={i} className="bg-white border border-slate-200 shadow-xs rounded-2xl p-6 space-y-5 flex flex-col h-full">
+              <div className="w-12 h-12 bg-amber-50 text-brand border border-amber-200 rounded-xl flex items-center justify-center">
                 {cat.icon}
               </div>
               <div>
-                <h3 className="text-xl font-black text-white uppercase tracking-tight mb-2">{cat.title}</h3>
-                <div className="space-y-6 mt-6">
+                <h3 className="text-lg font-bold text-slate-900 mb-2">{cat.title}</h3>
+                <div className="space-y-5 mt-4">
                   {cat.items.map((item, j) => (
-                    <div key={j} className="space-y-2">
-                      <h4 className="text-sm font-bold text-brand uppercase tracking-wide leading-tight">{item.q}</h4>
-                      <p className="text-sm text-text-muted leading-relaxed">{item.a}</p>
+                    <div key={j} className="space-y-1">
+                      <h4 className="text-sm font-bold text-brand leading-snug">{item.q}</h4>
+                      <p className="text-sm text-slate-600 leading-relaxed">{item.a}</p>
                     </div>
                   ))}
                 </div>
@@ -92,14 +92,14 @@ export default function HelpPage() {
           ))}
         </div>
 
-        <section className="glass-panel rounded-3xl p-10 text-center space-y-6 bg-brand/5 border-brand/20">
-          <h3 className="text-2xl font-black text-white uppercase">Still have questions?</h3>
-          <p className="text-text-muted max-w-xl mx-auto">We are here to help you get the most out of your professional tools. Contact our support team for personal assistance.</p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <a href="mailto:hello@itsmyapp.co.uk" className="bg-brand text-bg-base px-8 py-4 rounded-2xl font-black uppercase tracking-widest hover:bg-brand/90 transition-all shadow-lg shadow-brand/20">
+        <section className="bg-amber-50/70 rounded-2xl p-8 text-center space-y-4 border border-amber-200">
+          <h3 className="text-xl font-bold text-slate-900">Still have questions?</h3>
+          <p className="text-slate-600 max-w-xl mx-auto text-sm">We are here to help you get the most out of your tools. Contact our support team for personal assistance.</p>
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <a href="mailto:hello@itsmyapp.co.uk" className="bg-brand text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-brand-hover transition-all shadow-xs">
               Email Support
             </a>
-            <Link href="/settings" className="bg-bg-panel-hover text-text-main border border-border-subtle px-8 py-4 rounded-2xl font-black uppercase tracking-widest hover:border-brand transition-all">
+            <Link href="/settings" className="bg-white text-slate-800 border border-slate-300 px-6 py-3 rounded-xl font-semibold text-sm hover:border-brand hover:text-brand transition-all">
               Edit Business Info
             </Link>
           </div>

@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #F59E0B; /* amber-500, a bit more industrial */
-  --color-brand-hover: #D97706; /* amber-600 */
-  --color-bg-base: #09090b; /* zinc-950 */
-  --color-bg-panel: #18181b; /* zinc-900 */
-  --color-bg-panel-hover: #27272a; /* zinc-800 */
-  --color-border-subtle: #3f3f46; /* zinc-700 */
-  --color-text-main: #fafafa; /* zinc-50 */
-  --color-text-muted: #a1a1aa; /* zinc-400 */
-  
+  --color-brand: #D97706; /* amber-600 — crisp contrast on light surfaces */
+  --color-brand-hover: #B45309; /* amber-700 */
+  --color-bg-base: #F8FAFC; /* slate-50 */
+  --color-bg-panel: #FFFFFF; /* pure white cards */
+  --color-bg-panel-hover: #F1F5F9; /* slate-100 */
+  --color-border-subtle: #E2E8F0; /* slate-200 */
+  --color-text-main: #0F172A; /* slate-900 */
+  --color-text-muted: #475569; /* slate-600 */
+
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
@@ -17,6 +17,7 @@
 :root {
   --background: var(--color-bg-base);
   --foreground: var(--color-text-main);
+  color-scheme: light;
 }
 
 body {
@@ -28,16 +29,13 @@ body {
 }
 
 .glass-panel {
-  background: rgba(24, 24, 27, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(63, 63, 70, 0.4);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
 }
 
 .glass-panel:hover {
-  border: 1px solid rgba(63, 63, 70, 0.8);
-  background: rgba(39, 39, 42, 0.7);
+  border-color: #CBD5E1;
 }
 
 .no-scrollbar::-webkit-scrollbar {
